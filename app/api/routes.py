@@ -20,7 +20,6 @@ from app.models import (
 from app.services import (
     active_volcanoes,
     first_risk_encounter,
-    get_alternate_airports,
     make_volcano_from_custom,
     safe_alternate_airport,
     volcanoes_near_route,
@@ -105,13 +104,10 @@ async def api_analyze_route(payload: AnalyzeRouteRequest) -> Dict[str, Any]:
 
     volcano: Volcano = encounter["volcano"]
     intersection_point = encounter["point"]
-    
-    # Get multiple alternate airports for rerouting options
-    alternate_airports = get_alternate_airports(intersection_point, count=2)
+    alt = safe_alternate_airport(intersection_point)
 
-    reroute_options = []
-    for alt_info in alternate_airports:
-        alt = alt_info["airport"]
+    reroute_info = None
+    if alt is not None:
         reroute_points = interpolate_route_points(
             origin.latitude,
             origin.longitude,
@@ -119,18 +115,17 @@ async def api_analyze_route(payload: AnalyzeRouteRequest) -> Dict[str, Any]:
             alt.longitude,
             samples=30,
         )
-        reroute_options.append({
+        reroute_info = {
             "alternate_airport": asdict(alt),
             "points": reroute_points,
-            "distance_km": alt_info["distance_km"],
-        })
+        }
 
     response["risk_details"] = {
         "intersection_point": intersection_point,
         "intersection_index": encounter["index"],
         "volcano": _volcano_dict(volcano),
     }
-    response["reroute_options"] = reroute_options
+    response["reroute"] = reroute_info
     return response
 
 

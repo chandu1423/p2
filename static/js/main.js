@@ -140,7 +140,6 @@ Ash radius: ${v.ash_radius_km.toFixed(0)} km`,
 
     marker.addTo(volcanoLayer);
 
-    // Convert km to meters for Leaflet's circle
     const radiusMeters = v.ash_radius_km * 1000;
 
     const circle = L.circle(center, {
@@ -228,7 +227,6 @@ function drawRoute(points, isRisky) {
 
   polyline.addTo(routeLayer);
 
-  // Fit bounds to the route while keeping some padding
   map.fitBounds(polyline.getBounds(), { padding: [30, 30] });
 }
 
@@ -279,7 +277,7 @@ async function analyzeRoute(routeId) {
     const data = await res.json();
 
     drawRoute(data.points, data.is_risky);
-    drawReroute(data.reroute);
+    drawReroute(null);
     updateLiveMarker(null);
 
     if (data.volcanoes_used && Array.isArray(data.volcanoes_used)) {
@@ -297,43 +295,29 @@ async function analyzeRoute(routeId) {
     }
 
     const details = document.getElementById("details-text");
-    if (!data.is_risky) {
-      setStatusSafe(data.route.label);
-      details.innerHTML = `
-        <p>This route remains fully outside all active ash zones.</p>
-        <p><strong>Origin:</strong> ${data.origin.city} (${data.origin.code})<br/>
-        <strong>Destination:</strong> ${data.destination.city} (${data.destination.code})</p>
-      `;
-      return;
-    }
+    // Do not show SAFE / HIGH-RISK yet; wait until user runs prediction.
+    setStatusIdle();
+
+    const neutralHtml = `
+      <p>Route analysis complete for <strong>${data.route.label}</strong>.</p>
+      <p><strong>Origin:</strong> ${data.origin.city} (${data.origin.code})<br/>
+      <strong>Destination:</strong> ${data.destination.city} (${data.destination.code})</p>
+      <p>Now use the <strong>Predict Volcano Hazard</strong> section below to evaluate risk and see rerouting options based on a selected volcano.</p>
+    `;
+    details.innerHTML = neutralHtml;
 
     const volcano = data.risk_details?.volcano;
-    const rerouteOptions = data.reroute_options || [];
 
-    setStatusRisky(data.route.label, volcano?.name || "an active volcano", rerouteOptions[0]?.alternate_airport || null);
-
-    let rerouteHtml = "";
-    if (rerouteOptions.length > 0) {
-      rerouteHtml = `
-        <p><strong>Available Rerouting Options:</strong></p>
-        <div id="reroute-options">
-          ${rerouteOptions.map((opt, idx) => `
-            <div class="reroute-option" style="margin: 10px 0; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
-              <p><strong>Option ${idx + 1}:</strong> ${opt.alternate_airport.city} (${opt.alternate_airport.code}), ${opt.alternate_airport.country}</p>
-              <p>Distance: ${opt.distance_km?.toFixed(0) || 'N/A'} km</p>
-              <button onclick="selectRerouteOption(${idx})" class="btn-reroute" style="padding: 8px 16px; background: #43a047; color: white; border: none; border-radius: 4px; cursor: pointer;">Select This Route</button>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    } else {
-      rerouteHtml = `
-        <p><strong>No safe alternate airport</strong> was available outside all ash zones near the intersection.</p>
-      `;
-    }
-
-    window.currentRerouteOptions = rerouteOptions;
+    // Store current route info for rerouting after prediction
+    window.currentRouteId = routeId;
+    window.currentRiskDetails = data.risk_details;
     window.currentRouteLabel = data.route.label;
+
+    // Show message to add custom volcano for rerouting
+    const rerouteHtml = `
+      <p><strong>Add a custom volcano and predict to see rerouting options.</strong></p>
+      <p>Use the "Predict Volcano Hazard" section to add a custom volcano and see alternative routes.</p>
+    `;
 
     details.innerHTML = `
       <p><strong>Threat Volcano:</strong> ${volcano.name} (${volcano.country}) — ${volcano.type}</p>
@@ -458,37 +442,14 @@ async function analyzeCustomRoute(originCode, destCode) {
     }
 
     const details = document.getElementById("details-text");
-    if (!data.is_risky) {
-      setStatusSafe(data.route.label);
-      details.innerHTML = `
-        <p>This route remains fully outside all active ash zones.</p>
-        <p><strong>Origin:</strong> ${data.origin.city} (${data.origin.code})<br/>
-        <strong>Destination:</strong> ${data.destination.city} (${data.destination.code})</p>
-      `;
-      return;
-    }
-
-    const volcano = data.risk_details?.volcano;
-    const alt = data.reroute?.alternate_airport || null;
-
-    setStatusRisky(data.route.label, volcano?.name || "an active volcano", alt);
-
-    let rerouteHtml = "";
-    if (alt) {
-      rerouteHtml = `
-        <p><strong>Rerouted to:</strong> ${alt.city} (${alt.code}), ${alt.country}</p>
-      `;
-    } else {
-      rerouteHtml = `
-        <p><strong>No safe alternate airport</strong> was available outside all ash zones near the intersection.</p>
-      `;
-    }
+    // Defer SAFE / HIGH-RISK messaging until after prediction.
+    setStatusIdle();
 
     details.innerHTML = `
-      <p><strong>Threat Volcano:</strong> ${volcano.name} (${volcano.country}) — ${volcano.type}</p>
-      <p><strong>P(eruption):</strong> ${volcano.probability.toFixed(2)} &nbsp;|&nbsp;
-      <strong>Ash radius:</strong> ${volcano.ash_radius_km.toFixed(0)} km</p>
-      ${rerouteHtml}
+      <p>Custom route analysis complete for <strong>${data.route.label}</strong>.</p>
+      <p><strong>Origin:</strong> ${data.origin.city} (${data.origin.code})<br/>
+      <strong>Destination:</strong> ${data.destination.city} (${data.destination.code})</p>
+      <p>Use the <strong>Predict Volcano Hazard</strong> section to select or define a volcano, then we will show detailed risk and rerouting options.</p>
     `;
   } catch (err) {
     console.error("Error analyzing custom route", err);
@@ -498,7 +459,10 @@ async function analyzeCustomRoute(originCode, destCode) {
 async function predictVolcanoHazard() {
   try {
     const payload = getCustomVolcanoPayload();
-    if (!payload) return;
+    if (!payload) {
+      alert("Please fill in the volcano details to predict.");
+      return;
+    }
 
     const res = await fetch("/api/predict_volcano", {
       method: "POST",
@@ -530,6 +494,61 @@ async function predictVolcanoHazard() {
         2,
       )}</p>
     `;
+
+    // If there's a current route, re-analyze with the custom volcano to get rerouting options
+    if (window.currentRouteId && hazardous) {
+      const routeId = window.currentRouteId;
+      
+      // Call custom_route API with the custom volcano
+      const routeRes = await fetch("/api/custom_route", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          origin_code: appConfig.routes.find(r => r.id === routeId)?.origin || "DEL",
+          destination_code: appConfig.routes.find(r => r.id === routeId)?.destination || "CGK",
+          custom_volcano: payload,
+        }),
+      });
+
+      if (routeRes.ok) {
+        const routeData = await routeRes.json();
+        
+        // Show rerouting options
+        const rerouteOptions = routeData.reroute_options || [];
+        
+        if (rerouteOptions.length > 0) {
+          const details = document.getElementById("details-text");
+          const volcano = routeData.risk_details?.volcano;
+          
+          setStatusRisky(routeData.route.label, volcano?.name || "an active volcano", rerouteOptions[0]?.alternate_airport || null);
+
+          window.currentRerouteOptions = rerouteOptions;
+          window.currentRouteLabel = routeData.route.label;
+
+          const rerouteHtml = `
+            <p><strong>Available Rerouting Options:</strong></p>
+            <div id="reroute-options">
+              ${rerouteOptions.map((opt, idx) => `
+                <div class="reroute-option" style="margin: 10px 0; padding: 10px; border: 1px solid #ccc; border-radius: 5px;">
+                  <p><strong>Option ${idx + 1}:</strong> ${opt.alternate_airport.city} (${opt.alternate_airport.code}), ${opt.alternate_airport.country}</p>
+                  <p>Distance: ${opt.distance_km?.toFixed(0) || 'N/A'} km</p>
+                  <button onclick="selectRerouteOption(${idx})" class="btn-reroute" style="padding: 8px 16px; background: #43a047; color: white; border: none; border-radius: 4px; cursor: pointer;">Select This Route</button>
+                </div>
+              `).join('')}
+            </div>
+          `;
+
+          details.innerHTML = `
+            <p><strong>Threat Volcano:</strong> ${volcano.name} (${volcano.country}) — ${volcano.type}</p>
+            <p><strong>P(eruption):</strong> ${volcano.probability.toFixed(2)} &nbsp;|&nbsp;
+            <strong>Ash radius:</strong> ${volcano.ash_radius_km.toFixed(0)} km</p>
+            ${rerouteHtml}
+          `;
+        }
+      }
+    }
   } catch (err) {
     console.error("Error predicting volcano hazard", err);
   }
@@ -584,56 +603,17 @@ async function analyzeLiveRoute(routeId, journeyPct) {
     const details = document.getElementById("details-text");
     const liveThreats = Array.isArray(data.live_threats) ? data.live_threats : [];
 
-    if (!data.is_risky) {
-      setStatusSafe(data.route.label);
-      const liveInfo = liveThreats.length
-        ? `<p>Live position is near volcanoes but currently outside ash radii.</p>`
-        : `<p>Live position is safely outside all active ash zones.</p>`;
+    // For live analysis, only show neutral info until prediction is run.
+    setStatusIdle();
 
-      details.innerHTML = `
-        ${liveInfo}
-        <p><strong>Origin:</strong> ${data.origin.city} (${data.origin.code})<br/>
-        <strong>Destination:</strong> ${data.destination.city} (${data.destination.code})</p>
-      `;
-      return;
-    }
-
-    const volcano = data.risk_details?.volcano;
-    const alt = data.reroute?.alternate_airport || null;
-
-    setStatusRisky(data.route.label, volcano?.name || "an active volcano", alt);
-
-    let rerouteHtml = "";
-    if (alt) {
-      rerouteHtml = `
-        <p><strong>Rerouted to:</strong> ${alt.city} (${alt.code}), ${alt.country}</p>
-      `;
-    } else {
-      rerouteHtml = `
-        <p><strong>No safe alternate airport</strong> was available outside all ash zones and the safety buffer.</p>
-      `;
-    }
-
-    let threatsHtml = "";
-    if (liveThreats.length) {
-      const items = liveThreats
-        .map(
-          (v) =>
-            `${v.name} (${v.country}) – P=${v.probability.toFixed(2)}, ash≈${v.ash_radius_km.toFixed(
-              0,
-            )} km, d≈${v.distance_km.toFixed(0)} km`,
-        )
-        .join("<br/>");
-      threatsHtml = `<p><strong>Volcanoes affecting live position:</strong><br/>${items}</p>`;
-    }
+    const liveInfo = liveThreats.length
+      ? `<p>Live position is near some volcanoes; run a volcano prediction to see precise risk and rerouting suggestions.</p>`
+      : `<p>Live route segment sampled. Run a volcano prediction below to evaluate risk and rerouting based on a selected volcano.</p>`;
 
     details.innerHTML = `
-      <p><strong>Threat Volcano (along route):</strong> ${volcano.name} (${volcano.country}) — ${volcano.type}</p>
-      <p><strong>P(eruption):</strong> ${volcano.probability.toFixed(2)} &nbsp;|&nbsp;
-      <strong>Ash radius:</strong> ${volcano.ash_radius_km.toFixed(0)} km</p>
-      <p>A safety buffer of ±${data.buffer_degrees ?? 1.0}&deg; latitude/longitude is applied around the live position when choosing alternate airports.</p>
-      ${threatsHtml}
-      ${rerouteHtml}
+      ${liveInfo}
+      <p><strong>Origin:</strong> ${data.origin.city} (${data.origin.code})<br/>
+      <strong>Destination:</strong> ${data.destination.city} (${data.destination.code})</p>
     `;
   } catch (err) {
     console.error("Error analyzing live route", err);
