@@ -1,0 +1,252 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #0f172a;
+  background: #0b1120;
+}
+
+body {
+  display: flex;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  background: radial-gradient(circle at top left, #1d3557 0%, #020617 55%, #000 100%);
+  color: #e5e7eb;
+}
+
+.app-header {
+  padding: 1.25rem 2rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  backdrop-filter: blur(10px);
+  background: linear-gradient(to right, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.7));
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  letter-spacing: 0.03em;
+}
+
+.subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+  color: #9ca3af;
+}
+
+.app-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(320px, 380px) 1fr;
+  gap: 0;
+  overflow: hidden;
+}
+
+.controls-panel {
+  padding: 1.25rem 1.5rem;
+  border-right: 1px solid rgba(148, 163, 184, 0.5);
+  background: linear-gradient(to bottom, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.9));
+  overflow-y: auto;
+}
+
+.control-block {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.1rem;
+  border-radius: 0.9rem;
+  background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.12), rgba(15, 23, 42, 0.9));
+  border: 1px solid rgba(148, 163, 184, 0.5);
+}
+
+.control-block h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #e5e7eb;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9ca3af;
+}
+
+select {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(148, 163, 184, 0.7);
+  background: rgba(15, 23, 42, 0.9);
+  color: #e5e7eb;
+  font-size: 0.95rem;
+}
+
+select:focus {
+  outline: 2px solid #60a5fa;
+  outline-offset: 1px;
+}
+
+.status-badge {
+  display: inline-block;
+  margin: 0.25rem 0;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.status-idle {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px dashed rgba(148, 163, 184, 0.7);
+  color: #e5e7eb;
+}
+
+.status-safe {
+  background: rgba(22, 163, 74, 0.1);
+  border: 1px solid rgba(22, 163, 74, 0.9);
+  color: #bbf7d0;
+}
+
+.status-risky {
+  background: rgba(220, 38, 38, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.9);
+  color: #fecaca;
+}
+
+.details-text {
+  margin-top: 0.4rem;
+  font-size: 0.88rem;
+  color: #e5e7eb;
+}
+
+.details-text p {
+  margin: 0.25rem 0;
+}
+
+.hint-text {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  color: #9ca3af;
+}
+
+#volcano-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.25rem 0 0;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+#volcano-list li {
+  padding: 0.25rem 0.15rem;
+  font-size: 0.86rem;
+  color: #e5e7eb;
+  border-bottom: 1px dashed rgba(30, 64, 175, 0.6);
+}
+
+#volcano-list li:last-child {
+  border-bottom: none;
+}
+
+.volcano-active {
+  color: #fecaca;
+  font-weight: 600;
+}
+
+.inline-inputs {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.35rem;
+}
+
+.inline-inputs input {
+  flex: 1;
+}
+
+input,
+button {
+  font-family: inherit;
+}
+
+input {
+  width: 100%;
+  padding: 0.45rem 0.55rem;
+  border-radius: 0.4rem;
+  border: 1px solid rgba(148, 163, 184, 0.7);
+  background: rgba(15, 23, 42, 0.9);
+  color: #e5e7eb;
+  font-size: 0.9rem;
+  margin-bottom: 0.3rem;
+}
+
+input:focus {
+  outline: 2px solid #60a5fa;
+  outline-offset: 1px;
+}
+
+.primary-btn {
+  margin-top: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.5rem;
+  border: none;
+  background: linear-gradient(to right, #2563eb, #4f46e5);
+  color: #e5e7eb;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-btn:hover {
+  background: linear-gradient(to right, #1d4ed8, #4338ca);
+}
+
+.map-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+#map {
+  position: absolute;
+  inset: 0;
+}
+
+.app-footer {
+  padding: 0.6rem 1.6rem;
+  font-size: 0.8rem;
+  color: #9ca3af;
+  border-top: 1px solid rgba(148, 163, 184, 0.4);
+  background: rgba(15, 23, 42, 0.97);
+  text-align: right;
+}
+
+@media (max-width: 900px) {
+  .app-main {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(320px, 1fr);
+  }
+
+  .controls-panel {
+    border-right: none;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.5);
+  }
+}
+

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Volcanic Eruption–Aware Aviation Routing</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Leaflet CSS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+
+    <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="app-header">
+        <div>
+          <h1>Volcanic Eruption–Aware Aviation Routing</h1>
+          <p class="subtitle">
+            ML-powered volcanic risk assessment with intelligent flight rerouting and live map visualization.
+          </p>
+        </div>
+      </header>
+
+      <main class="app-main">
+        <section class="controls-panel">
+          <div class="control-block">
+            <label for="route-select">Select Flight Route</label>
+            <select id="route-select">
+              <option disabled selected value="">Loading routes…</option>
+            </select>
+            <label for="live-progress" style="margin-top: 0.6rem;">Journey progress (%)</label>
+            <input
+              id="live-progress"
+              type="number"
+              step="1"
+              min="0"
+              max="100"
+              placeholder="e.g., 60 for 60% completed"
+            />
+            <button id="analyze-live-btn" type="button" class="primary-btn">Analyze at This Point</button>
+          </div>
+
+          <div class="control-block">
+            <h2>Custom Volcano (Optional)</h2>
+            <p class="hint-text">
+              Pick a volcano from the current route, then enter its latest activity parameters to update the hazard
+              prediction.
+            </p>
+            <label for="cv-select">Volcano on this route</label>
+            <select id="cv-select"></select>
+
+            <label for="cv-name">Name</label>
+            <input id="cv-name" type="text" placeholder="e.g., Custom Volcano" />
+
+            <label for="cv-lat">Latitude / Longitude</label>
+            <div class="inline-inputs">
+              <input id="cv-lat" type="number" step="0.0001" placeholder="Lat" />
+              <input id="cv-lon" type="number" step="0.0001" placeholder="Lon" />
+            </div>
+
+            <label for="cv-type">Volcano Type</label>
+            <select id="cv-type">
+              <option value="">-- Select type --</option>
+              <option value="Stratovolcano">Stratovolcano</option>
+              <option value="Caldera">Caldera</option>
+              <option value="Shield">Shield</option>
+            </select>
+
+            <label>Activity Parameters</label>
+            <div class="inline-inputs">
+              <input id="cv-eq" type="number" step="1" placeholder="EQ 24h" />
+              <input id="cv-eq-growth" type="number" step="1" placeholder="EQ growth" />
+            </div>
+            <div class="inline-inputs">
+              <input id="cv-so2" type="number" step="0.1" placeholder="SO₂ ppm" />
+              <input id="cv-so2-growth" type="number" step="0.1" placeholder="SO₂ growth" />
+            </div>
+            <div class="inline-inputs">
+              <input id="cv-uplift" type="number" step="0.1" placeholder="Uplift mm" />
+              <input id="cv-uplift-growth" type="number" step="0.1" placeholder="Uplift growth" />
+            </div>
+            <input id="cv-thermal" type="number" step="0.01" placeholder="Thermal index (0–1)" />
+            <button id="predict-volcano-btn" type="button" class="primary-btn">Predict Volcano Hazard</button>
+            <p id="cv-prediction-text" class="details-text"></p>
+          </div>
+
+          <div class="control-block">
+            <h2>Route Status</h2>
+            <p id="status-text" class="status-badge status-idle">Select a route to begin analysis.</p>
+            <div id="details-text" class="details-text"></div>
+          </div>
+
+          <div class="control-block">
+            <h2>Volcanic Activity Snapshot</h2>
+            <p id="threshold-text"></p>
+            <ul id="volcano-list"></ul>
+          </div>
+        </section>
+
+        <section class="map-panel">
+          <div id="map"></div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <span>Volcanic Eruption–Aware Aviation Decision Support System</span>
+      </footer>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+
+    <script src="{{ url_for('static', path='js/main.js') }}"></script>
+  </body>
+</html>
+

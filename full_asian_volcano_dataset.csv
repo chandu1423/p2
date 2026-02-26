@@ -1,0 +1,67 @@
+name,country,type,latitude,longitude
+Sakurajima,Japan,Stratovolcano,31.585,130.657
+Mount Fuji,Japan,Stratovolcano,35.3606,138.7274
+Mount Aso,Japan,Caldera,32.884,131.104
+Mount Asama,Japan,Stratovolcano,36.406,138.523
+Mount Ontake,Japan,Stratovolcano,35.8931,137.4804
+Mount Unzen,Japan,Stratovolcano,32.7611,130.2994
+Mount Kusatsu-Shirane,Japan,Stratovolcano,36.6181,138.5289
+Mount Iwate,Japan,Stratovolcano,39.8536,141.0019
+Mount Bandai,Japan,Stratovolcano,37.6011,140.0722
+Mount Zao,Japan,Stratovolcano,38.1428,140.4408
+Mount Tokachi,Japan,Stratovolcano,43.4178,142.6864
+Mount Usu,Japan,Stratovolcano,42.5444,140.8394
+Mount Showa-Shinzan,Japan,Lava Dome,42.5447,140.8433
+Mount Tarumae,Japan,Stratovolcano,42.69,141.38
+Mount Meakan,Japan,Stratovolcano,43.3844,144.0131
+Mount Rishiri,Japan,Stratovolcano,45.1794,141.2419
+Mount Kirishima,Japan,Stratovolcano,31.9347,130.8614
+Mount Hakkoda,Japan,Stratovolcano,40.6586,140.8778
+Mount Norikura,Japan,Stratovolcano,36.1063,137.5531
+Mount Yakedake,Japan,Stratovolcano,36.227,137.586
+Mount Merapi,Indonesia,Stratovolcano,-7.5407,110.4461
+Mount Semeru,Indonesia,Stratovolcano,-8.108,112.922
+Anak Krakatau,Indonesia,Stratovolcano,-6.102,105.423
+Mount Sinabung,Indonesia,Stratovolcano,3.17,98.392
+Mount Agung,Indonesia,Stratovolcano,-8.3423,115.508
+Mount Bromo,Indonesia,Stratovolcano,-7.9425,112.953
+Mount Rinjani,Indonesia,Stratovolcano,-8.411,116.457
+Mount Tambora,Indonesia,Stratovolcano,-8.247,118
+Mount Kelud,Indonesia,Stratovolcano,-7.93,112.31
+Mount Toba,Indonesia,Caldera,2.686,98.875
+Mount Ijen,Indonesia,Stratovolcano,-8.058,114.242
+Mount Raung,Indonesia,Stratovolcano,-8.125,114.042
+Mount Soputan,Indonesia,Stratovolcano,1.112,124.737
+Mount Lokon,Indonesia,Stratovolcano,1.358,124.792
+Mount Karangetang,Indonesia,Stratovolcano,2.781,125.407
+Mount Gamalama,Indonesia,Stratovolcano,0.807,127.325
+Mount Dukono,Indonesia,Stratovolcano,1.68,127.88
+Mount Ili Lewotolok,Indonesia,Stratovolcano,-8.273,123.505
+Mount Lewotobi,Indonesia,Stratovolcano,-8.542,122.775
+Mount Egon,Indonesia,Stratovolcano,-8.67,122.455
+Mount Papandayan,Indonesia,Stratovolcano,-7.319,107.731
+Mount Gede,Indonesia,Stratovolcano,-6.771,106.985
+Mount Slamet,Indonesia,Stratovolcano,-7.242,109.208
+Mount Sumbing,Indonesia,Stratovolcano,-7.384,110.07
+Mount Sindoro,Indonesia,Stratovolcano,-7.3,109.992
+Mount Lawu,Indonesia,Stratovolcano,-7.625,111.192
+Mount Kerinci,Indonesia,Stratovolcano,-1.697,101.264
+Mount Marapi,Indonesia,Stratovolcano,-0.381,100.473
+Mount Talang,Indonesia,Stratovolcano,-0.978,100.68
+Mount Colo,Indonesia,Stratovolcano,-0.162,121.601
+Mayon Volcano,Philippines,Stratovolcano,13.257,123.685
+Taal Volcano,Philippines,Caldera,14.002,120.993
+Mount Pinatubo,Philippines,Stratovolcano,15.142,120.35
+Mount Kanlaon,Philippines,Stratovolcano,10.412,123.132
+Mount Bulusan,Philippines,Stratovolcano,12.77,124.05
+Mount Hibok-Hibok,Philippines,Stratovolcano,9.203,124.673
+Mount Banahaw,Philippines,Stratovolcano,14.071,121.489
+Mount Apo,Philippines,Stratovolcano,6.989,125.27
+Ulawun,Papua New Guinea,Stratovolcano,-5.05,151.333
+Manam,Papua New Guinea,Stratovolcano,-4.08,145.037
+Rabaul,Papua New Guinea,Caldera,-4.271,152.203
+Lamington,Papua New Guinea,Stratovolcano,-8.95,148.15
+Bagana,Papua New Guinea,Stratovolcano,-6.137,155.196
+Kadovar,Papua New Guinea,Stratovolcano,-3.608,144.588
+Langila,Papua New Guinea,Stratovolcano,-5.525,148.42
+Karkar,Papua New Guinea,Stratovolcano,-4.649,145.964
