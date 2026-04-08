@@ -640,7 +640,7 @@ async function analyzeLiveRoute(routeId, journeyPct) {
     }
 
     drawRoute(data.points, data.is_risky);
-    drawReroute(data.reroute);
+    drawReroute(null);
     updateLiveMarker(data.live_point);
 
     if (data.volcanoes_used && Array.isArray(data.volcanoes_used)) {

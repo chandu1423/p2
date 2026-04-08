@@ -116,6 +116,13 @@ async def api_analyze_route(payload: AnalyzeRouteRequest) -> Dict[str, Any]:
             alt.longitude,
             samples=30,
         )
+        reroute_points.extend(interpolate_route_points(
+            alt.latitude,
+            alt.longitude,
+            destination.latitude,
+            destination.longitude,
+            samples=30,
+        )[1:])
         reroute_info = {
             "alternate_airport": asdict(alt),
             "points": reroute_points,
@@ -189,6 +196,13 @@ async def api_custom_route(payload: CustomRouteRequest) -> Dict[str, Any]:
             alt.longitude,
             samples=30,
         )
+        reroute_points.extend(interpolate_route_points(
+            alt.latitude,
+            alt.longitude,
+            destination.latitude,
+            destination.longitude,
+            samples=30,
+        )[1:])
         reroute_options.append(
             {
                 "alternate_airport": asdict(alt),
@@ -302,6 +316,13 @@ async def api_live_route(payload: LiveRouteRequest) -> Dict[str, Any]:
             alt.longitude,
             samples=30,
         )
+        reroute_points.extend(interpolate_route_points(
+            alt.latitude,
+            alt.longitude,
+            destination.latitude,
+            destination.longitude,
+            samples=30,
+        )[1:])
         reroute_options.append(
             {
                 "alternate_airport": asdict(alt),
