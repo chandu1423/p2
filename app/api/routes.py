@@ -16,7 +16,9 @@ from app.models import (
     LiveRouteRequest,
     Route,
     Volcano,
+    SensorRiskRequest,
 )
+from app.ml.loader import SENSOR_MODEL
 from app.services import (
     active_volcanoes,
     first_risk_encounter,
@@ -65,6 +67,28 @@ async def api_predict_volcano(payload: CustomVolcano) -> Dict[str, Any]:
         **_volcano_dict(v),
         "is_hazardous": v.probability >= ERUPTION_THRESHOLD,
     }
+
+
+@router.post("/api/predict_sensor_risk")
+async def api_predict_sensor_risk(payload: SensorRiskRequest) -> Dict[str, Any]:
+    import numpy as np
+    
+    # Fallback if no model loaded
+    if SENSOR_MODEL is None:
+        risk_score = (payload.eq * 10) + (payload.so2 * 0.1) + (payload.thermal * 0.1) + (payload.uplift * 2)
+        if risk_score > 150:
+            state = "danger"
+        elif risk_score > 80:
+            state = "warning"
+        else:
+            state = "safe"
+    else:
+        # Use ML Model
+        X = np.array([[payload.eq, payload.so2, payload.thermal, payload.uplift]], dtype=float)
+        state = str(SENSOR_MODEL.predict(X)[0])
+    
+    return {"risk_state": state}
+
 
 
 @router.post("/api/analyze_route")

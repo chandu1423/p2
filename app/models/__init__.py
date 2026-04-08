@@ -5,6 +5,7 @@ from app.models.schemas import (
     CustomRouteRequest,
     CustomVolcano,
     LiveRouteRequest,
+    SensorRiskRequest,
 )
 
 __all__ = [
@@ -15,4 +16,5 @@ __all__ = [
     "CustomVolcano",
     "CustomRouteRequest",
     "LiveRouteRequest",
+    "SensorRiskRequest",
 ]

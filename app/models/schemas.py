@@ -35,3 +35,10 @@ class LiveRouteRequest(BaseModel):
     route_id: str
     journey_pct: float  # 0–100 % of route completed
     custom_volcano: Optional[CustomVolcano] = None
+
+
+class SensorRiskRequest(BaseModel):
+    eq: float
+    so2: float
+    thermal: float
+    uplift: float
