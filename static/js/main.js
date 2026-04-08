@@ -426,7 +426,9 @@ async function analyzeCustomRoute(originCode, destCode) {
     }
 
     drawRoute(data.points, data.is_risky);
-    drawReroute(data.reroute);
+    // Do not draw the green reroute yet; it should only appear
+    // after the user explicitly selects a reroute option.
+    drawReroute(null);
     updateLiveMarker(null);
 
     if (data.volcanoes_used && Array.isArray(data.volcanoes_used)) {
@@ -495,7 +497,27 @@ async function predictVolcanoHazard() {
       )}</p>
     `;
 
-    // If there's a current route, re-analyze with the custom volcano to get rerouting options
+    // Always update route-level status after prediction, even if no reroute is found.
+    const details = document.getElementById("details-text");
+    const routeMeta =
+      appConfig?.routes?.find((r) => r.id === window.currentRouteId) || null;
+    const routeLabel = window.currentRouteLabel || routeMeta?.label || "Route";
+
+    if (!hazardous) {
+      // Volcano prediction is below threshold -> treat route as safe for this scenario
+      setStatusSafe(routeLabel);
+      if (details) {
+        details.innerHTML = `
+          <p><strong>Route ${routeLabel} is SAFE</strong> for the current volcano prediction.</p>
+          <p>P(eruption) = ${p.toFixed(2)}, ash radius ≈ ${ash.toFixed(
+            0,
+          )} km at threshold ${thr.toFixed(2)}.</p>
+        `;
+      }
+      return;
+    }
+
+    // If there's a current route and the volcano is hazardous, try to compute reroute options
     if (window.currentRouteId && hazardous) {
       const routeId = window.currentRouteId;
       
@@ -515,7 +537,7 @@ async function predictVolcanoHazard() {
       if (routeRes.ok) {
         const routeData = await routeRes.json();
         
-        // Show rerouting options
+        // Show rerouting options if the backend returned any
         const rerouteOptions = routeData.reroute_options || [];
         
         if (rerouteOptions.length > 0) {
@@ -545,6 +567,39 @@ async function predictVolcanoHazard() {
             <p><strong>P(eruption):</strong> ${volcano.probability.toFixed(2)} &nbsp;|&nbsp;
             <strong>Ash radius:</strong> ${volcano.ash_radius_km.toFixed(0)} km</p>
             ${rerouteHtml}
+          `;
+        }
+        // If no explicit reroute options, still show that the route is hazardous
+        else {
+          const volcano = routeData.risk_details?.volcano || data;
+          setStatusRisky(
+            routeLabel,
+            volcano?.name || "an active volcano",
+            routeData.reroute?.alternate_airport || null,
+          );
+          if (details) {
+            details.innerHTML = `
+              <p><strong>Threat Volcano:</strong> ${volcano.name} (${volcano.country}) — ${volcano.type}</p>
+              <p><strong>P(eruption):</strong> ${(
+                volcano.probability ?? p
+              ).toFixed(2)} &nbsp;|&nbsp;
+              <strong>Ash radius:</strong> ${(
+                volcano.ash_radius_km ?? ash
+              ).toFixed(0)} km</p>
+              <p>No detailed reroute options were returned for this configuration, but the route is considered HIGH-RISK for this volcano.</p>
+            `;
+          }
+        }
+      } else {
+        // Fallback: mark route as hazardous using current volcano info
+        setStatusRisky(routeLabel, data.name || "an active volcano", null);
+        if (details) {
+          details.innerHTML = `
+            <p><strong>Route ${routeLabel} is HIGH-RISK</strong> for this volcano prediction.</p>
+            <p>P(eruption) = ${p.toFixed(2)}, ash radius ≈ ${ash.toFixed(
+              0,
+            )} km at threshold ${thr.toFixed(2)}.</p>
+            <p>No rerouting information could be computed from the server.</p>
           `;
         }
       }

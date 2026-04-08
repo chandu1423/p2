@@ -21,6 +21,7 @@ from app.services import (
     active_volcanoes,
     first_risk_encounter,
     make_volcano_from_custom,
+    ranked_alternate_airports,
     safe_alternate_airport,
     volcanoes_near_route,
 )
@@ -174,10 +175,13 @@ async def api_custom_route(payload: CustomRouteRequest) -> Dict[str, Any]:
 
     volcano = encounter["volcano"]
     intersection_point = encounter["point"]
-    alt = safe_alternate_airport(intersection_point, volcanoes=all_volcanoes)
+    ranked = ranked_alternate_airports(intersection_point, volcanoes=all_volcanoes)
 
     reroute_info = None
-    if alt is not None:
+    reroute_options: List[Dict[str, Any]] = []
+    for entry in ranked:
+        alt = entry["airport"]
+        dist = entry["distance_km"]
         reroute_points = interpolate_route_points(
             origin.latitude,
             origin.longitude,
@@ -185,10 +189,17 @@ async def api_custom_route(payload: CustomRouteRequest) -> Dict[str, Any]:
             alt.longitude,
             samples=30,
         )
-        reroute_info = {
-            "alternate_airport": asdict(alt),
-            "points": reroute_points,
-        }
+        reroute_options.append(
+            {
+                "alternate_airport": asdict(alt),
+                "points": reroute_points,
+                "distance_km": dist,
+            }
+        )
+
+    if reroute_options:
+        # First option is the primary suggested reroute
+        reroute_info = reroute_options[0]
 
     response["risk_details"] = {
         "intersection_point": intersection_point,
@@ -196,6 +207,7 @@ async def api_custom_route(payload: CustomRouteRequest) -> Dict[str, Any]:
         "volcano": _volcano_dict(volcano),
     }
     response["reroute"] = reroute_info
+    response["reroute_options"] = reroute_options
     return response
 
 
@@ -271,7 +283,7 @@ async def api_live_route(payload: LiveRouteRequest) -> Dict[str, Any]:
     volcano = encounter["volcano"]
     intersection_point = encounter["point"]
     buffer_deg = 1.0
-    alt = safe_alternate_airport(
+    ranked = ranked_alternate_airports(
         intersection_point,
         volcanoes=all_volcanoes,
         live_point=live_point,
@@ -279,7 +291,10 @@ async def api_live_route(payload: LiveRouteRequest) -> Dict[str, Any]:
     )
 
     reroute_info = None
-    if alt is not None:
+    reroute_options: List[Dict[str, Any]] = []
+    for entry in ranked:
+        alt = entry["airport"]
+        dist = entry["distance_km"]
         reroute_points = interpolate_route_points(
             live_point["lat"],
             live_point["lon"],
@@ -287,10 +302,16 @@ async def api_live_route(payload: LiveRouteRequest) -> Dict[str, Any]:
             alt.longitude,
             samples=30,
         )
-        reroute_info = {
-            "alternate_airport": asdict(alt),
-            "points": reroute_points,
-        }
+        reroute_options.append(
+            {
+                "alternate_airport": asdict(alt),
+                "points": reroute_points,
+                "distance_km": dist,
+            }
+        )
+
+    if reroute_options:
+        reroute_info = reroute_options[0]
 
     response["risk_details"] = {
         "intersection_point": intersection_point,
@@ -298,4 +319,5 @@ async def api_live_route(payload: LiveRouteRequest) -> Dict[str, Any]:
         "volcano": _volcano_dict(volcano),
     }
     response["reroute"] = reroute_info
+    response["reroute_options"] = reroute_options
     return response

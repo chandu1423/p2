@@ -85,6 +85,47 @@ def safe_alternate_airport(
     return best_airport
 
 
+def ranked_alternate_airports(
+    intersection_point: Dict[str, float],
+    volcanoes: Optional[List[Volcano]] = None,
+    live_point: Optional[Dict[str, float]] = None,
+    buffer_degrees: float = 0.0,
+    max_results: int = 2,
+) -> List[Dict[str, Any]]:
+    """
+    Return up to max_results safest alternate airports sorted by distance
+    from the intersection point. Each entry contains the airport object
+    and its distance (km) from the intersection.
+    """
+    lat = intersection_point["lat"]
+    lon = intersection_point["lon"]
+    dangerous = active_volcanoes(volcanoes)
+
+    candidates: List[Dict[str, Any]] = []
+
+    for airport in AIRPORTS.values():
+        inside = False
+        for v in dangerous:
+            d = haversine_km(airport.latitude, airport.longitude, v.latitude, v.longitude)
+            if d <= v.ash_radius_km:
+                inside = True
+                break
+        if inside:
+            continue
+
+        if live_point is not None and buffer_degrees > 0.0:
+            dlat_live = abs(airport.latitude - live_point["lat"])
+            dlon_live = abs(airport.longitude - live_point["lon"])
+            if dlat_live <= buffer_degrees and dlon_live <= buffer_degrees:
+                continue
+
+        d_route = haversine_km(lat, lon, airport.latitude, airport.longitude)
+        candidates.append({"airport": airport, "distance_km": d_route})
+
+    candidates.sort(key=lambda x: x["distance_km"])
+    return candidates[:max_results]
+
+
 def volcanoes_near_route(
     points: List[Dict[str, float]],
     volcanoes: List[Volcano],
